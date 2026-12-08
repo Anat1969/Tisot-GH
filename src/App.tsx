@@ -7,6 +7,7 @@ import World from "./World";
 import Year from "./Year";
 import TripPage from "./Trip";
 import Mine from "./Mine";
+import Search from "./Search";
 
 const NAV: [string, string][] = [["#/", "הזדמנות"], ["#/map", "מפה"], ["#/year", "שנה"], ["#/mine", "הטיולים שלי"]];
 const useHash = () => {
@@ -61,6 +62,7 @@ export default function App() {
             <a key={h} href={h} className="chip press" aria-current={(h === "#/" ? page === "home" : hash.startsWith(h)) ? "page" : undefined}>{t}</a>
           ))}
         </nav>
+        {board && <Search board={board} />}
         <span className="radar mono" title={board?.state?.last_note ?? ""}>
           <i className={board?.state?.blocked_until ? "dot wait" : "dot"} />
           הרדאר סרק {ago(board?.state?.last_run)} · {scanned} יעדים
