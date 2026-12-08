@@ -91,6 +91,16 @@ const check = (ok, msg) => { console.log((ok ? "עבר  " : "נכשל ") + msg);
       await noScrollX("טיול");
       await page.screenshot({ path: `shots/${name}-sat.png` });
 
+      // לפי צורך: בלי קריאה למתכנן, רק הטופס ומפת המועמדים
+      await page.goto(BASE + "/#/ask");
+      await page.waitForSelector(".ask-form textarea", { timeout: 20000 });
+      check((await page.locator(".ask-ex .chip").count()) >= 2, `${name}: דוגמאות לבקשה בדף לפי צורך`);
+      await page.locator(".ask-ex .chip").first().click();
+      check((await page.locator(".ask-form textarea").inputValue()).length > 20, `${name}: דוגמה ממלאת את הבקשה`);
+      await page.waitForTimeout(2500);
+      await noScrollX("לפי צורך");
+      await page.screenshot({ path: `shots/${name}-ask.png` });
+
       await page.goto(BASE + "/#/mine");
       await page.waitForSelector(".dest-chips .chip", { timeout: 20000 });
       await noScrollX("הטיולים שלי");

@@ -94,7 +94,7 @@ export default function App() {
           : page === "t" && parts[1] ? <TripPage board={board} code={parts[1]} out={parts[2]} back={parts[3]} onSaved={refresh} />
           : page === "map" ? <World board={board} filter={filter} setFilter={setFilter} only={found} />
           : page === "year" ? <Year board={board} />
-          : page === "ask" ? <Ask board={board} />
+          : page === "ask" ? <Ask board={board} onChange={refresh} />
           : page === "mine" ? <Mine board={board} focusDests={parts[1] === "dests"} onChange={refresh} />
           : <Home board={board} filter={filter} setFilter={setFilter} />}
       </main>
