@@ -4,21 +4,32 @@ import { thumb } from "./images";
 import Legs from "./Legs";
 import { MONTHS, bookingUrl, daysUntil, gcalUrl, ils, opportunities, range, tripHash, type Filter, type Opp } from "./util";
 
-// מיון לוח ההמראות. "הזדמנות" הוא הסדר של הרדאר. קרבה: מרחק אווירי מנתב"ג.
-const SORTS = [["opp", "הזדמנות"], ["date", "תאריכים"], ["price", "עלות"], ["near", "קרבה"], ["abc", "א-ב"], ["country", "מדינה"]] as const;
+// מיון לוח ההמראות. "הזדמנות" הוא הסדר של הרדאר.
+// קרבה = זמן טיסה הלוך: של הטיסה הזולה בתאריכים האלה, אחרת הקצרה שנבדקה ליעד, אחרת הערכה לפי מרחק אווירי מנתב"ג.
+const SORTS = [["opp", "הזדמנות"], ["off", "אחוז הנחה"], ["date", "תאריכים"], ["price", "עלות"], ["near", "זמן טיסה"], ["abc", "א-ב"], ["country", "מדינה"]] as const;
 type Sort = (typeof SORTS)[number][0];
 const TLV = { lat: 32.0, lng: 34.87 };
 const km = (d: Dest) => {
   const r = Math.PI / 180, a = Math.sin(((d.lat - TLV.lat) * r) / 2) ** 2 + Math.cos(TLV.lat * r) * Math.cos(d.lat * r) * Math.sin(((d.lng - TLV.lng) * r) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(a));
 };
-function sorted(opps: Opp[], s: Sort): Opp[] {
+type Fly = { min: number; est: boolean };
+function flyTime(board: Board, o: Opp): Fly {
+  const fs = (board.flights ?? []).filter((f) => f.dest === o.dest.code && f.o?.minutes);
+  const exact = fs.find((f) => f.out === o.deal.out && f.back === o.deal.back);
+  if (exact) return { min: exact.o!.minutes, est: false };
+  if (fs.length) return { min: Math.min(...fs.map((f) => f.o!.minutes)), est: false };
+  return { min: Math.round(30 + (km(o.dest) / 780) * 60), est: true };
+}
+const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+function sorted(opps: Opp[], s: Sort, fly: Map<string, Fly>): Opp[] {
   const he = (a: string, b: string) => a.localeCompare(b, "he");
   const by: Record<Sort, (a: Opp, b: Opp) => number> = {
     opp: () => 0,
+    off: (a, b) => b.off - a.off,
     date: (a, b) => a.deal.out.localeCompare(b.deal.out) || a.deal.p - b.deal.p,
     price: (a, b) => a.deal.p - b.deal.p,
-    near: (a, b) => km(a.dest) - km(b.dest),
+    near: (a, b) => fly.get(a.dest.code)!.min - fly.get(b.dest.code)!.min,
     abc: (a, b) => he(a.dest.he, b.dest.he),
     country: (a, b) => he(a.dest.country, b.dest.country) || he(a.dest.he, b.dest.he),
   };
@@ -83,7 +94,8 @@ export default function Home({ board, filter, setFilter }: { board: Board; filte
   const [sel, setSel] = useState<string | null>(null);
   const [sort, setSortState] = useState<Sort>(() => (SORTS.some(([k]) => k === localStorage.getItem("tisot.sort")) ? localStorage.getItem("tisot.sort") as Sort : "opp"));
   const setSort = (k: Sort) => { setSortState(k); localStorage.setItem("tisot.sort", k); };
-  const rows = sorted(opps, sort);
+  const fly = new Map(opps.map((o) => [o.dest.code, flyTime(board, o)]));
+  const rows = sorted(opps, sort, fly);
   const top = opps.find((o) => o.dest.code === sel) ?? opps[0];
   const pick = (code: string) => {
     setSel(code);
@@ -130,7 +142,7 @@ export default function Home({ board, filter, setFilter }: { board: Board; filte
           {rows.map((o, i) => (
             <button key={o.dest.code} className={`row press ${o === top ? "first" : ""}`} aria-pressed={o === top} onClick={() => pick(o.dest.code)} title={`${i + 1}. ${o.dest.he}`}>
               <RowImg d={o.dest} />
-              <span className="r-city">{o.dest.he}<small>{o.dest.country}{sort === "near" ? ` · ${ils(Math.round(km(o.dest) / 10) * 10)} ק"מ` : ""}</small></span>
+              <span className="r-city">{o.dest.he}<small>{o.dest.country}{sort === "near" ? ` · טיסה ${fly.get(o.dest.code)!.est ? "כ-" : ""}${hm(fly.get(o.dest.code)!.min)}` : ""}</small></span>
               <span className="r-date mono">{range(o.deal.out, o.deal.back)}</span>
               <span className="r-price mono">{ils(o.deal.p)} ₪</span>
               <span className={`r-off mono ${o.off >= 0.25 ? "good" : ""}`}>{o.off > 0 ? `${Math.round(o.off * 100)}%-` : "רגיל"}</span>
