@@ -37,10 +37,15 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 
 const CACHE = "tisot.board";
 export function cachedBoard(): Board | null {
-  try { return JSON.parse(localStorage.getItem(CACHE) ?? "null"); } catch { return null; }
+  try { const b = JSON.parse(localStorage.getItem(CACHE) ?? "null"); return b && fixQuotes(b); } catch { return null; }
 }
+/** בשמות במאגר הגרש נשמר כפול (צ''כיה). מתקנים בקריאה, במקום אחד */
+const fixQuotes = (b: Board): Board => {
+  for (const d of b.dests) { d.he = d.he.replaceAll("''", "'"); d.country = d.country.replaceAll("''", "'"); }
+  return b;
+};
 export async function loadBoard(): Promise<Board> {
-  const b = await rpc<Board>("tisot_board");
+  const b = fixQuotes(await rpc<Board>("tisot_board"));
   try { localStorage.setItem(CACHE, JSON.stringify(b)); } catch { /* מכשיר בלי אחסון */ }
   return b;
 }

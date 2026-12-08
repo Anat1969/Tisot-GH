@@ -21,6 +21,16 @@ export function ago(iso: string | null | undefined) {
   return `לפני ${Math.round(m / 1440)} ימים`;
 }
 
+/** תאריך ושעה מלאים של הסריקה האחרונה, בשעון המכשיר: "ב׳ 7.12, 04:43" */
+export function stamp(iso: string | null | undefined) {
+  if (!iso) return "";
+  const t = new Date(iso);
+  const day = "אבגדהוש"[t.getDay()];
+  return `יום ${day}׳ ${t.getDate()}.${t.getMonth() + 1} · ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+}
+/** הנתונים ישנים: יותר מ-12 שעות בלי סריקה */
+export const stale = (iso: string | null | undefined) => !iso || Date.now() - new Date(iso).getTime() > 12 * 36e5;
+
 /** סופ"ש: הטיול כולל גם שישי וגם שבת */
 export function hasWeekend(out: string, back: string) {
   let fri = false, sat = false;

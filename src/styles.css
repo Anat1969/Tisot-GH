@@ -45,7 +45,9 @@ mark { background: linear-gradient(transparent 58%, var(--marker) 58%); color: i
 .bar { display: flex; align-items: center; gap: 16px; padding: 8px 24px; box-shadow: 0 1px 0 var(--rule); position: relative; z-index: 1500; background: var(--paper); }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
 .nav { display: flex; gap: 8px; flex: 1; overflow-x: auto; padding: 4px 2px; }
-.radar { font-size: 11px; color: var(--ink-2); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.radar { font-size: 11px; color: var(--ink-2); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.radar b { color: var(--ink); font-weight: 600; font-size: 12px; }
+.radar.old b { color: var(--takeoff); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--deal); animation: pulse 2.4s infinite; }
 .dot.wait { background: var(--takeoff); animation: none; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,125,79,.5); } 100% { box-shadow: 0 0 0 9px rgba(10,125,79,0); } }
@@ -146,6 +148,7 @@ mark { background: linear-gradient(transparent 58%, var(--marker) 58%); color: i
 .mk.deal span { background: var(--deal); color: #fff; }
 .mk.deal i { box-shadow: 0 0 0 2px var(--deal), var(--sh-2); }
 .mk.plain i { width: 34px; height: 34px; }
+.mk.idle { opacity: .75; filter: grayscale(1); }
 .mk.origin span { background: var(--ink); color: #fff; }
 .mk.stay span { background: var(--takeoff); color: #fff; font-size: 13px; padding: 4px 9px; }
 .mk.gem span { background: var(--marker); }
@@ -312,6 +315,12 @@ button.cal-day:hover { transform: scale(1.18); z-index: 2; box-shadow: var(--sh-
 .s-price { text-align: end; font-size: 14px; }
 .s-off { color: var(--deal) !important; }
 .s-res[data-on] small { color: #ddd; }
+.s-sec { margin: 8px 0 0; }
+.s-res.idle { grid-template-columns: 44px minmax(0, 1fr); }
+.s-res.idle .s-acts { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.s-res.idle .btn { padding: 5px 10px; font-size: 12px; }
+.s-ext { font-size: 12px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.s-res.idle small { white-space: normal; }
 
 @media (max-width: 900px) {
   .search { order: 4; flex-basis: 100%; }
