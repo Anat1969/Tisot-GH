@@ -186,8 +186,10 @@ def main():
     # סורקים רק כשענת כאן (08.12.2026). כניסה לאפליקציה מפעילה סריקה מיד (tisot-wake),
     # וההרצה המתוזמנת ממשיכה רק כל עוד יש סימון טרי, כדי שהמחירים יישארו עדכניים בזמן שהיא משתמשת.
     if a.if_wanted:
-        st = (db("tisot_state?select=wake_at&id=eq.1") or [{}])[0]
-        w = st.get("wake_at")
+        try:
+            w = (db("tisot_state?select=wake_at&id=eq.1") or [{}])[0].get("wake_at")
+        except urllib.error.HTTPError:
+            w = datetime.now().astimezone().isoformat()  # המסד עוד בלי השדה: סורקים כמו קודם
         if not w or datetime.now().astimezone() - datetime.fromisoformat(w) > timedelta(hours=2):
             print("האפליקציה לא נפתחה בשעתיים האחרונות. לא סורקים.")
             return
