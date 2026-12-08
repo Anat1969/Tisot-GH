@@ -3,3 +3,4 @@ dist
 .vercel
 *.png
 shots/
+__pycache__/

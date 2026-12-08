@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import "./ai-menu";
 import { cachedBoard, loadBoard, type Board } from "./api";
-import { ago, type Filter } from "./util";
+import { ago, stale, stamp, type Filter } from "./util";
 import Home from "./Home";
 import World from "./World";
 import Year from "./Year";
@@ -26,6 +26,7 @@ export default function App() {
   const [err, setErr] = useState("");
   const [about, setAbout] = useState(false);
   const [filter, setFilter] = useState<Filter>({ nights: [3, 4, 5], when: "all" });
+  const [found, setFound] = useState<string[] | null>(null);
 
   const refresh = useCallback(() => loadBoard().then((b) => { setBoard(b); setErr(""); }).catch((e) => setErr(String(e.message ?? e))), []);
   useEffect(() => {
@@ -62,10 +63,11 @@ export default function App() {
             <a key={h} href={h} className="chip press" aria-current={(h === "#/" ? page === "home" : hash.startsWith(h)) ? "page" : undefined}>{t}</a>
           ))}
         </nav>
-        {board && <Search board={board} />}
-        <span className="radar mono" title={board?.state?.last_note ?? ""}>
-          <i className={board?.state?.blocked_until ? "dot wait" : "dot"} />
-          הרדאר סרק {ago(board?.state?.last_run)} · {scanned} יעדים
+        {board && <Search board={board} onFound={setFound} onChange={refresh} />}
+        <span className={stale(board?.state?.last_run) ? "radar old" : "radar"} title={`${ago(board?.state?.last_run)} · ${board?.state?.last_note ?? ""}`}>
+          <i className={board?.state?.blocked_until || stale(board?.state?.last_run) ? "dot wait" : "dot"} />
+          <span>סריקה אחרונה <b>{stamp(board?.state?.last_run) || "עוד לא"}</b></span>
+          <span className="mono">{scanned} יעדים</span>
         </span>
         <ai-menu />
       </header>
@@ -73,7 +75,7 @@ export default function App() {
       <main className="main">
         {!board ? <p className="empty">{err ? `לא הצלחתי לטעון את הלוח: ${err}` : "טוען את הלוח..."}</p>
           : page === "t" && parts[1] ? <TripPage board={board} code={parts[1]} out={parts[2]} back={parts[3]} onSaved={refresh} />
-          : page === "map" ? <World board={board} filter={filter} setFilter={setFilter} />
+          : page === "map" ? <World board={board} filter={filter} setFilter={setFilter} only={found} />
           : page === "year" ? <Year board={board} />
           : page === "mine" ? <Mine board={board} focusDests={parts[1] === "dests"} onChange={refresh} />
           : <Home board={board} filter={filter} setFilter={setFilter} />}

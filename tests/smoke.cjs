@@ -39,6 +39,11 @@ const check = (ok, msg) => { console.log((ok ? "עבר  " : "נכשל ") + msg);
       await page.locator(".s-clear").click();
       check((await page.locator(".s-tok").count()) === 0, `${name}: X מנקה את החיפוש`);
       await page.keyboard.press("Escape");
+      check(/\d+\.\d+ · \d\d:\d\d/.test(await page.locator(".radar").innerText()), `${name}: תאריך ושעה של הסריקה האחרונה בסרגל`);
+      await page.fill(".search input", "קנדה-בדיקה");
+      check((await page.locator(".s-res.none").count()) === 1, `${name}: חיפוש בלי תוצאה ברדאר מציע חיפוש חי`);
+      await page.locator(".s-clear").click();
+      await page.keyboard.press("Escape");
       await page.screenshot({ path: `shots/${name}-home.png` });
 
       await page.goto(BASE + "/#/map");

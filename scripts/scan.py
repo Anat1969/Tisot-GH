@@ -182,8 +182,6 @@ def main():
     ap.add_argument("--pause", type=float, default=4.0, help="שניות בין בקשות")
     ap.add_argument("--details", type=int, default=3, help="לכמה הזדמנויות להביא חברה ושעות בהרצה")
     a = ap.parse_args()
-    if a.details and not details(a.details, a.pause):
-        return
     t0, today, waited, done = time.time(), date.today(), False, 0
     chunks = db(f"tisot_chunks?select=dest,nights,idx&order=scanned_at.asc.nullsfirst,idx,nights,dest&limit={a.max}")
     for c in chunks:
@@ -214,6 +212,10 @@ def main():
         print(f"{c['dest']} {c['nights']} לילות, חלק {c['idx']}: {n} מחירים ({state})", flush=True)
         time.sleep(a.pause)
     print(f"נסרקו {done} חלקים ב-{int(time.time() - t0)} שניות")
+    # פרטי הטיסות (חברה ושעות) אחרי המחירים: חסימה כאן לא עוצרת את סריקת המחירים.
+    # עד 08.12.2026 זה רץ קודם, וחסימה של גוגל בפרטים עצרה את כל ההרצה במשך יממה וחצי.
+    if a.details:
+        details(a.details, a.pause)
 
 
 if __name__ == "__main__":
