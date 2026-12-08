@@ -2,7 +2,34 @@ import { useState } from "react";
 import type { Board, Dest } from "./api";
 import { thumb } from "./images";
 import Legs from "./Legs";
-import { MONTHS, bookingUrl, daysUntil, gcalUrl, ils, opportunities, range, tripHash, type Filter } from "./util";
+import { MONTHS, bookingUrl, daysUntil, gcalUrl, ils, opportunities, range, tripHash, type Filter, type Opp } from "./util";
+
+// מיון לוח ההמראות. "הזדמנות" הוא הסדר של הרדאר. קרבה: מרחק אווירי מנתב"ג.
+const SORTS = [["opp", "הזדמנות"], ["date", "תאריכים"], ["price", "עלות"], ["near", "קרבה"], ["abc", "א-ב"], ["country", "מדינה"]] as const;
+type Sort = (typeof SORTS)[number][0];
+const TLV = { lat: 32.0, lng: 34.87 };
+const km = (d: Dest) => {
+  const r = Math.PI / 180, a = Math.sin(((d.lat - TLV.lat) * r) / 2) ** 2 + Math.cos(TLV.lat * r) * Math.cos(d.lat * r) * Math.sin(((d.lng - TLV.lng) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a));
+};
+function sorted(opps: Opp[], s: Sort): Opp[] {
+  const he = (a: string, b: string) => a.localeCompare(b, "he");
+  const by: Record<Sort, (a: Opp, b: Opp) => number> = {
+    opp: () => 0,
+    date: (a, b) => a.deal.out.localeCompare(b.deal.out) || a.deal.p - b.deal.p,
+    price: (a, b) => a.deal.p - b.deal.p,
+    near: (a, b) => km(a.dest) - km(b.dest),
+    abc: (a, b) => he(a.dest.he, b.dest.he),
+    country: (a, b) => he(a.dest.country, b.dest.country) || he(a.dest.he, b.dest.he),
+  };
+  return [...opps].sort(by[s]);
+}
+
+// תמונה בשורה. אם לא נטענה: אריח עם האות הראשונה, לא תמונה שבורה.
+function RowImg({ d }: { d: Dest }) {
+  const [bad, setBad] = useState(false);
+  return d.img && !bad ? <img className="r-img" src={thumb(d.img, 120)} alt="" loading="lazy" onError={() => setBad(true)} /> : <span className="r-img none">{d.he[0]}</span>;
+}
 
 export function Filters({ filter, setFilter }: { filter: Filter; setFilter: (f: Filter) => void }) {
   const toggle = (n: number) => {
@@ -54,6 +81,9 @@ export default function Home({ board, filter, setFilter }: { board: Board; filte
   const opps = opportunities(board, filter);
   // לחיצה על שורה בלוח מציגה את היעד על הקיר, עם התמונה בגדול. "לפתוח את הטיול" ממשיך לדף שלו.
   const [sel, setSel] = useState<string | null>(null);
+  const [sort, setSortState] = useState<Sort>(() => (SORTS.some(([k]) => k === localStorage.getItem("tisot.sort")) ? localStorage.getItem("tisot.sort") as Sort : "opp"));
+  const setSort = (k: Sort) => { setSortState(k); localStorage.setItem("tisot.sort", k); };
+  const rows = sorted(opps, sort);
   const top = opps.find((o) => o.dest.code === sel) ?? opps[0];
   const pick = (code: string) => {
     setSel(code);
@@ -70,7 +100,7 @@ export default function Home({ board, filter, setFilter }: { board: Board; filte
           <p className="empty">אין כרגע הזדמנות שמתאימה לבחירה. הרדאר ממשיך לסרוק, אפשר להרחיב את הבחירה.</p>
         ) : (
           <>
-            <p className="kicker mono" key={`k-${top.dest.code}`}>{top === opps[0] ? "ההזדמנות של עכשיו" : `מקום ${opps.indexOf(top) + 1} בלוח`}{top.soon ? <b className="soon"> · בעוד {daysUntil(top.deal.out)} ימים</b> : ` · בעוד ${daysUntil(top.deal.out)} ימים`}</p>
+            <p className="kicker mono" key={`k-${top.dest.code}`}>{top === opps[0] ? "ההזדמנות של עכשיו" : `מקום ${rows.indexOf(top) + 1} בלוח`}{top.soon ? <b className="soon"> · בעוד {daysUntil(top.deal.out)} ימים</b> : ` · בעוד ${daysUntil(top.deal.out)} ימים`}</p>
             <h1 className="city" key={`c-${top.dest.code}`}>{top.dest.he}</h1>
             <p className="where">{top.dest.country} · {range(top.deal.out, top.deal.back)} · {top.deal.n} לילות</p>
             <div className="price-row">
@@ -93,11 +123,14 @@ export default function Home({ board, filter, setFilter }: { board: Board; filte
 
       <aside className="board">
         <h2 className="mono">לוח ההמראות <span>{opps.length} יעדים</span></h2>
+        <div className="filters sort" role="group" aria-label="מיון הלוח"><span className="lbl">מיון</span>
+          {SORTS.map(([k, t]) => <button key={k} type="button" className="chip press" aria-pressed={sort === k} onClick={() => setSort(k)}>{t}</button>)}
+        </div>
         <div className="rows">
-          {opps.map((o, i) => (
+          {rows.map((o, i) => (
             <button key={o.dest.code} className={`row press ${o === top ? "first" : ""}`} aria-pressed={o === top} onClick={() => pick(o.dest.code)} title={`${i + 1}. ${o.dest.he}`}>
-              {o.dest.img ? <img className="r-img" src={thumb(o.dest.img, 120)} alt="" loading="lazy" /> : <span className="r-img" />}
-              <span className="r-city">{o.dest.he}<small>{o.dest.country}</small></span>
+              <RowImg d={o.dest} />
+              <span className="r-city">{o.dest.he}<small>{o.dest.country}{sort === "near" ? ` · ${ils(Math.round(km(o.dest) / 10) * 10)} ק"מ` : ""}</small></span>
               <span className="r-date mono">{range(o.deal.out, o.deal.back)}</span>
               <span className="r-price mono">{ils(o.deal.p)} ₪</span>
               <span className={`r-off mono ${o.off >= 0.25 ? "good" : ""}`}>{o.off > 0 ? `${Math.round(o.off * 100)}%-` : "רגיל"}</span>
