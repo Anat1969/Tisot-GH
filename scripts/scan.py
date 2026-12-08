@@ -181,7 +181,18 @@ def main():
     ap.add_argument("--seconds", type=int, default=240, help="תקציב זמן להרצה")
     ap.add_argument("--pause", type=float, default=4.0, help="שניות בין בקשות")
     ap.add_argument("--details", type=int, default=3, help="לכמה הזדמנויות להביא חברה ושעות בהרצה")
+    ap.add_argument("--if-wanted", action="store_true", help="הרצה מתוזמנת: סורקים רק אם ענת פתחה את האפליקציה בשעתיים האחרונות")
     a = ap.parse_args()
+    # סורקים רק כשענת כאן (08.12.2026). כניסה לאפליקציה מפעילה סריקה מיד (tisot-wake),
+    # וההרצה המתוזמנת ממשיכה רק כל עוד יש סימון טרי, כדי שהמחירים יישארו עדכניים בזמן שהיא משתמשת.
+    if a.if_wanted:
+        try:
+            w = (db("tisot_state?select=wake_at&id=eq.1") or [{}])[0].get("wake_at")
+        except urllib.error.HTTPError:
+            w = datetime.now().astimezone().isoformat()  # המסד עוד בלי השדה: סורקים כמו קודם
+        if not w or datetime.now().astimezone() - datetime.fromisoformat(w) > timedelta(hours=2):
+            print("האפליקציה לא נפתחה בשעתיים האחרונות. לא סורקים.")
+            return
     t0, today, waited, done = time.time(), date.today(), False, 0
     chunks = db(f"tisot_chunks?select=dest,nights,idx&order=scanned_at.asc.nullsfirst,idx,nights,dest&limit={a.max}")
     for c in chunks:

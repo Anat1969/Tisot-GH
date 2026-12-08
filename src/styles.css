@@ -50,6 +50,7 @@ mark { background: linear-gradient(transparent 58%, var(--marker) 58%); color: i
 .radar.old b { color: var(--takeoff); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--deal); animation: pulse 2.4s infinite; }
 .dot.wait { background: var(--takeoff); animation: none; }
+.dot.idle { animation: none; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,125,79,.5); } 100% { box-shadow: 0 0 0 9px rgba(10,125,79,0); } }
 .main { min-height: 0; overflow: auto; }
 .empty { padding: 24px; color: var(--ink-2); max-width: 46ch; }
@@ -292,6 +293,33 @@ button.cal-day:hover { transform: scale(1.18); z-index: 2; box-shadow: var(--sh-
 .sheet { background: #fff; padding: 32px; max-width: 520px; box-shadow: var(--sh-3); display: flex; flex-direction: column; gap: 12px; }
 .sheet ol { padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; list-style: decimal; }
 .sheet .btn { align-self: flex-start; }
+
+/* לפי צורך: בקשה חופשית, יעדים מתאימים, ומסלול כציר זמן ועל המפה */
+.ask-form { display: flex; flex-direction: column; gap: 10px; }
+.ask-form h1 { font-size: 30px; line-height: 1.1; letter-spacing: -.01em; }
+.ask-form textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 0; background: var(--rule-soft); resize: vertical; min-height: 64px; }
+.ask-form textarea:focus { outline: 0; background: #fff; box-shadow: var(--sh-1); }
+.ask-form > .btn { align-self: flex-start; }
+.ask .tabs { padding: 0 0 4px; box-shadow: none; }
+.ask .t-body > .actions .btn { flex: 1; }
+.ask-ex .chip { white-space: normal; text-align: start; }
+.picks { display: flex; flex-direction: column; gap: 8px; }
+.pick { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; width: 100%; background: #fff; padding: 8px; }
+.pick.on { box-shadow: 0 0 0 2px var(--takeoff), var(--sh-2); }
+.pick img, .pick .s-img { width: 84px; height: 84px; object-fit: cover; }
+.pick .tx { display: flex; flex-direction: column; gap: 3px; font-size: 13px; min-width: 0; }
+.pk-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.pk-head b { font-size: 16px; }
+.pick small { color: var(--ink-3); font-size: 11px; }
+.pick .miss { color: var(--ink-2); }
+.needs { display: flex; flex-wrap: wrap; gap: 4px; }
+.needs i { font-style: normal; font-size: 11px; padding: 1px 7px; background: var(--rule-soft); color: var(--ink-3); text-decoration: line-through; }
+.needs i.yes { background: var(--deal-soft); color: var(--deal); text-decoration: none; font-weight: 600; }
+.fit { height: 3px; background: var(--rule); display: block; }
+.fit i { display: block; height: 100%; background: var(--ink); }
+.ph.none { display: grid; place-items: center; background: var(--rule); font-size: 34px; font-weight: 700; color: var(--ink-2); }
+.ask-legend { position: absolute; bottom: 12px; inset-inline-end: 12px; font-size: 11px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; z-index: 5; }
+.sw.gem { display: inline-block; width: 10px; height: 10px; background: var(--marker); }
 
 /* חיפוש בסרגל: מילות מפתח מצטברות, הצעות לצמצום, X שקוף לניקוי */
 .search { position: relative; flex: 0 1 340px; min-width: 200px; }

@@ -17,4 +17,5 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/scan.py --max 45 --seconds 300
+      # מתוזמן: רק אם האפליקציה נפתחה בשעתיים האחרונות. הפעלה מהאפליקציה (tisot-wake): תמיד.
+      - run: python3 scripts/scan.py --max 45 --seconds 300 ${{ github.event_name == 'schedule' && '--if-wanted' || '' }}

@@ -14,7 +14,7 @@ export type Flight = { dest: string; out: string; back: string; o: Leg | null; b
 export type Trip = { id: string; dest: string; out_day: string; back_day: string; price: number | null };
 export type Board = {
   now: string; total: number;
-  state: { blocked_until: string | null; last_run: string | null; last_note: string | null } | null;
+  state: { blocked_until: string | null; last_run: string | null; last_note: string | null; wake_at?: string | null; dispatch_at?: string | null } | null;
   dests: Dest[]; trips: Trip[]; flights?: Flight[];
 };
 export type Place = { id: number; name: string; local: string; kind: string; why: string; lat: number; lng: number; mins: number; img?: string };
@@ -55,6 +55,30 @@ export const saveTrip = (dest: string, out: string, back: string, price: number 
 export const removeTrip = (id: string) => rpc<void>("tisot_remove_trip", { p_id: id });
 export const savePlaceImgs = (dest: string, map: Record<string, string>) => rpc<number>("tisot_place_imgs", { p_dest: dest, p_map: map });
 export const watch = (dest: string, on: boolean) => rpc<boolean>("tisot_watch", { p_dest: dest, p_on: on });
+
+/** כניסה לאפליקציה: מפעילה סריקה אם הנתונים לא טריים. סורקים רק כשענת כאן. */
+export type Wake = { scanning: boolean; reason: string };
+export async function wake(): Promise<Wake> {
+  const r = await fetch(`${URL_}/functions/v1/tisot-wake`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  return r.json();
+}
+
+/** חיפוש לפי צורך: מחירים מהרדאר (עובדה), בחירה, סיפור ומסלול מ-AI (הערכה) */
+export type AskStop = { name: string; local: string; lat: number; lng: number; when: string; kind: string; mins: number; note: string; need: string };
+export type Answer = {
+  title: string; story: string; needs: string[];
+  picks: { code: string; fit: number; why: string; meets: string[]; miss: string }[];
+  plan: { code: string; days: { title: string; stops: AskStop[] }[] };
+};
+export type Cand = { code: string; out: string; back: string; price: number; med: number | null };
+export async function ask(query: string, when: string, cands: Cand[], focus?: string): Promise<Answer> {
+  const r = await fetch(`${URL_}/functions/v1/tisot-ask`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, when, cands, focus }),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j.answer;
+}
 
 export async function loadGuide(dest: string, create: boolean): Promise<Guide | null> {
   const r = await fetch(`${URL_}/functions/v1/tisot-guide${create ? "" : `?dest=${dest}`}`, create
