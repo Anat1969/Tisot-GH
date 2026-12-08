@@ -31,6 +31,14 @@ const check = (ok, msg) => { console.log((ok ? "עבר  " : "נכשל ") + msg);
       check((await page.locator(".hero .city").innerText()).trim() === second.trim(), `${name}: לחיצה על שורה בלוח מציגה את היעד בגדול`);
       check((await page.locator(".hero .kicker").count()) === 1 && (await page.locator(".hero .city").count()) === 1, `${name}: בלי כותרת כפולה על הקיר`);
       await page.screenshot({ path: `shots/${name}-home-pick.png` });
+      await page.fill(".search input", "פר");
+      await page.waitForSelector(".s-sugg .chip", { timeout: 5000 });
+      await page.locator(".s-sugg .chip").first().click();
+      check((await page.locator(".s-tok").count()) === 1 && (await page.locator(".s-res").count()) >= 1, `${name}: חיפוש בסרגל מצטבר למילת מפתח ומציג תוצאה`);
+      check((await page.locator(".s-sugg .chip").count()) >= 1, `${name}: אחרי בחירה מוצעות מילים לצמצום`);
+      await page.locator(".s-clear").click();
+      check((await page.locator(".s-tok").count()) === 0, `${name}: X מנקה את החיפוש`);
+      await page.keyboard.press("Escape");
       await page.screenshot({ path: `shots/${name}-home.png` });
 
       await page.goto(BASE + "/#/map");
