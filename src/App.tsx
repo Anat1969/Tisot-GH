@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import "./ai-menu";
-import { cachedBoard, loadBoard, type Board } from "./api";
+import { cachedBoard, loadBoard, wake, type Board } from "./api";
 import { ago, stale, stamp, type Filter } from "./util";
 import Home from "./Home";
 import World from "./World";
@@ -8,8 +8,9 @@ import Year from "./Year";
 import TripPage from "./Trip";
 import Mine from "./Mine";
 import Search from "./Search";
+import Ask from "./Ask";
 
-const NAV: [string, string][] = [["#/", "הזדמנות"], ["#/map", "מפה"], ["#/year", "שנה"], ["#/mine", "הטיולים שלי"]];
+const NAV: [string, string][] = [["#/", "הזדמנות"], ["#/map", "מפה"], ["#/year", "שנה"], ["#/ask", "לפי צורך"], ["#/mine", "הטיולים שלי"]];
 const useHash = () => {
   const [h, set] = useState(location.hash || "#/");
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function App() {
   const [about, setAbout] = useState(false);
   const [filter, setFilter] = useState<Filter>({ nights: [3, 4, 5], when: "all" });
   const [found, setFound] = useState<string[] | null>(null);
+  const [scanning, setScanning] = useState(false);
 
   const refresh = useCallback(() => loadBoard().then((b) => { setBoard(b); setErr(""); }).catch((e) => setErr(String(e.message ?? e))), []);
   useEffect(() => {
@@ -34,6 +36,21 @@ export default function App() {
     const t = setInterval(refresh, 5 * 60e3);
     return () => clearInterval(t);
   }, [refresh]);
+
+  // סורקים רק כשענת כאן: כניסה לאפליקציה, או חזרה ללשונית, מפעילה סריקה אם הנתונים לא טריים
+  useEffect(() => {
+    const on = () => { if (document.visibilityState === "visible") wake().then((w) => setScanning(w.scanning)).catch(() => {}); };
+    on();
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  // בזמן סריקה (כ-8 דקות): הלוח מתרענן כל דקה, והמחירים החדשים נכנסים תוך כדי
+  useEffect(() => {
+    if (!scanning) return;
+    const t = setInterval(refresh, 60e3);
+    const stop = setTimeout(() => { setScanning(false); refresh(); }, 9 * 6e4);
+    return () => { clearInterval(t); clearTimeout(stop); };
+  }, [scanning, refresh]);
 
   useEffect(() => {
     const on = (e: Event) => {
@@ -65,8 +82,8 @@ export default function App() {
         </nav>
         {board && <Search board={board} onFound={setFound} onChange={refresh} />}
         <span className={stale(board?.state?.last_run) ? "radar old" : "radar"} title={`${ago(board?.state?.last_run)} · ${board?.state?.last_note ?? ""}`}>
-          <i className={board?.state?.blocked_until || stale(board?.state?.last_run) ? "dot wait" : "dot"} />
-          <span>סריקה אחרונה <b>{stamp(board?.state?.last_run) || "עוד לא"}</b></span>
+          <i className={scanning ? "dot" : board?.state?.blocked_until || stale(board?.state?.last_run) ? "dot wait" : "dot idle"} />
+          <span>{scanning ? "סורק עכשיו · " : ""}סריקה אחרונה <b>{stamp(board?.state?.last_run) || "עוד לא"}</b></span>
           <span className="mono">{scanned} יעדים</span>
         </span>
         <ai-menu />
@@ -77,6 +94,7 @@ export default function App() {
           : page === "t" && parts[1] ? <TripPage board={board} code={parts[1]} out={parts[2]} back={parts[3]} onSaved={refresh} />
           : page === "map" ? <World board={board} filter={filter} setFilter={setFilter} only={found} />
           : page === "year" ? <Year board={board} />
+          : page === "ask" ? <Ask board={board} />
           : page === "mine" ? <Mine board={board} focusDests={parts[1] === "dests"} onChange={refresh} />
           : <Home board={board} filter={filter} setFilter={setFilter} />}
       </main>
