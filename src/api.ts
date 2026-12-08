@@ -66,11 +66,14 @@ export async function wake(): Promise<Wake> {
 /** חיפוש לפי צורך: מחירים מהרדאר (עובדה), בחירה, סיפור ומסלול מ-AI (הערכה) */
 export type AskStop = { name: string; local: string; lat: number; lng: number; when: string; kind: string; mins: number; note: string; need: string };
 export type Answer = {
+  brief?: { who: string; party: number; window: string; must: string[]; nice: string[]; moment: string };
   title: string; story: string; needs: string[];
-  picks: { code: string; fit: number; why: string; meets: string[]; miss: string }[];
+  picks: { code: string; fit: number; why: string; meets: string[]; miss: string; flight?: string; hours?: string }[];
+  agent?: { stay: { area: string; why: string; lat: number; lng: number } | null; ski: string; budget: string; verify: string[] };
+  outside?: { code: string; why: string }[];
   plan: { code: string; days: { title: string; stops: AskStop[] }[] };
 };
-export type Cand = { code: string; out: string; back: string; price: number; med: number | null };
+export type Cand = { code: string; out: string; back: string; price: number; med: number | null; times?: string; exact?: boolean };
 export async function ask(query: string, when: string, cands: Cand[], focus?: string): Promise<Answer> {
   const r = await fetch(`${URL_}/functions/v1/tisot-ask`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, when, cands, focus }),

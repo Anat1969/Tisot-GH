@@ -157,3 +157,21 @@ begin
   return n;
 end $$;
 grant execute on function tisot_ingest(text, int, int, date, date, jsonb, text) to anon, authenticated;
+
+-- סריקה רק כשענת באה (08.12.2026): פתיחת האפליקציה מסמנת wake_at, והסורק המתוזמן רץ רק אם היה ביקור בשעתיים האחרונות.
+alter table tisot_state add column if not exists wake_at timestamptz, add column if not exists dispatch_at timestamptz;
+create or replace function tisot_wake() returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  update tisot_state set wake_at = now() where id = 1 and (wake_at is null or wake_at < now() - interval '2 minutes');
+  return (select to_jsonb(st) from tisot_state st where id = 1);
+end $$;
+grant execute on function tisot_wake() to anon, authenticated;
+
+-- חיפוש לפי צורך: תשובות המתכנן נשמרות לפי הבקשה, כדי שאותה שאלה לא תעלה פעמיים.
+create table if not exists tisot_asks (key text primary key, query text not null, data jsonb not null, model text, created_at timestamptz not null default now());
+alter table tisot_asks enable row level security;
+do $$ begin
+  if not exists (select 1 from pg_policies where tablename = 'tisot_asks' and policyname = 'tisot_asks_read') then
+    create policy tisot_asks_read on tisot_asks for select using (true);
+  end if;
+end $$;

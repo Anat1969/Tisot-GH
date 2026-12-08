@@ -319,6 +319,16 @@ button.cal-day:hover { transform: scale(1.18); z-index: 2; box-shadow: var(--sh-
 .fit i { display: block; height: 100%; background: var(--ink); }
 .ph.none { display: grid; place-items: center; background: var(--rule); font-size: 34px; font-weight: 700; color: var(--ink-2); }
 .ask-legend { position: absolute; bottom: 12px; inset-inline-end: 12px; font-size: 11px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; z-index: 5; }
+.brief { background: var(--rule-soft); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.brief .moment { font-weight: 600; }
+.needs i.must { background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; }
+.needs i.nice { background: #fff; color: var(--ink-2); text-decoration: none; }
+.agent { display: flex; flex-direction: column; gap: 6px; font-size: 14px; padding: 12px 14px; box-shadow: var(--sh-1); }
+.agent a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink-2); font-size: 12px; }
+.agent .verify { list-style: decimal; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 2px; }
+.linkish { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pick .flight { color: var(--takeoff); }
+.outside { display: flex; flex-direction: column; gap: 4px; }
 .sw.gem { display: inline-block; width: 10px; height: 10px; background: var(--marker); }
 
 /* חיפוש בסרגל: מילות מפתח מצטברות, הצעות לצמצום, X שקוף לניקוי */

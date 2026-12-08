@@ -5,7 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization, apikey", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.1-flash-lite"];
 
 const SYSTEM = `אתה מדריך טיולים מקומי, שנולד וחי בעיר שעליה שואלים, ומדריך בה ישראלים כבר שנים.
 כתוב בעברית טבעית, קצרה ומקצועית, בגוף ראשון. בלי אמוג'י ובלי סימני קריאה. בלי קלישאות של עלון תיירות.
@@ -38,7 +38,7 @@ async function gemini(prompt: string) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.6, maxOutputTokens: 20000, thinkingConfig: { thinkingBudget: 0 } },
+          generationConfig: { responseMimeType: "application/json", temperature: 0.6, maxOutputTokens: 20000},
         }),
       });
       if (!r.ok) { last = model + " " + r.status; continue; }
