@@ -114,6 +114,11 @@ mark { background: linear-gradient(transparent 58%, var(--marker) 58%); color: i
 .board { background: var(--ink); color: #fff; padding: 24px 20px; display: flex; flex-direction: column; min-height: 0; }
 .board h2 { font-size: 12px; font-weight: 500; letter-spacing: .1em; display: flex; justify-content: space-between; color: #a8a8a3; margin-bottom: 12px; }
 .board .note { color: #8e8e89; }
+.board .sort { margin-bottom: 12px; }
+.r-img.none { display: grid; place-items: center; background: #2a2a28; color: #a8a8a3; font-size: 20px; font-weight: 700; }
+.board .sort .lbl { color: #a8a8a3; font-size: 12px; }
+.board .sort .chip { background: #2a2a28; color: #d8d8d3; }
+.board .sort .chip[aria-pressed="true"] { background: #fff; color: var(--ink); }
 .rows { display: flex; flex-direction: column; gap: 3px; overflow: auto; min-height: 0; padding: 2px; }
 .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.5fr) auto 3.6em; gap: 12px; align-items: center; padding: 6px 12px 6px 6px; padding-inline: 6px 12px; background: #1b1b1b; font-size: 13px; animation: flip .5s both; }
 .rows .row:nth-child(n+2) { animation-delay: .04s; } .rows .row:nth-child(n+4) { animation-delay: .09s; } .rows .row:nth-child(n+7) { animation-delay: .14s; }
